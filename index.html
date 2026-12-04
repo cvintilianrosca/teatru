@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilete la teatru</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1b1b1f, #2a2a30); font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    color: #111; padding: 16px;
+  }
+  .phone {
+    width: 100%; max-width: 390px; height: 800px; max-height: calc(100vh - 32px); background: #f6f6f8; border-radius: 36px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5); overflow: hidden; position: relative; display: flex; flex-direction: column;
+  }
+  .screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .screen.active { display: flex; animation: up .35s ease; }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .top { background: #fff; padding: 18px 18px 12px; border-bottom: 1px solid #ececef; }
+  .top small { font-size: 12px; color: #777; display: block; }
+  .top b { font-size: 16px; }
+  .scroll { flex: 1; overflow-y: auto; padding: 14px 16px 24px; }
+  .hero { background: linear-gradient(135deg, #7a1424, #b3262f 60%, #e0a24a); color: #fff; border-radius: 18px; padding: 16px; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .hero .worm { position: absolute; right: -10px; bottom: -14px; font-size: 74px; opacity: .25; }
+  .hero small { display: block; font-size: 12px; opacity: .9; letter-spacing: .5px; text-transform: uppercase; }
+  .hero b { display: block; font-size: 22px; margin: 2px 0 4px; }
+  .hero span { font-size: 13px; opacity: .95; }
+  .hero.cold { background: linear-gradient(135deg, #1f3b5a, #3a6f9e 60%, #a9d3f0); }
+  .hero.food { background: linear-gradient(135deg, #3b2a1e, #7a4a2a 60%, #d9a06b); }
+  .two { display: flex; gap: 10px; margin-bottom: 12px; }
+  .mini { flex: 1; background: #fff; border-radius: 16px; padding: 14px 12px; text-align: center; }
+  .mini span { font-size: 30px; display: block; }
+  .mini b { display: block; font-size: 14px; margin-top: 4px; }
+  .mini small { color: #777; font-size: 12px; }
+  .card { background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: #888; }
+  .step { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; font-size: 14px; }
+  .step i { flex: 0 0 24px; height: 24px; border-radius: 50%; background: #2a8a46; color: #fff; font-style: normal; display: grid; place-items: center; font-size: 12px; margin-top: 1px; }
+  .step.now i { background: #b3262f; }
+  .step b { display: block; }
+  .step small { display: block; color: #777; font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
+  .temp { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 12px; }
+  .temp .deg { font-size: 40px; font-weight: 800; color: #3a6f9e; line-height: 1; }
+  .temp .deg small { font-size: 14px; font-weight: 600; color: #888; display: block; margin-top: 4px; }
+  .temp p { margin: 0; font-size: 13.5px; color: #444; line-height: 1.45; }
+  .info { font-size: 13.5px; color: #444; line-height: 1.5; margin: 0; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .chip { border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 13.5px; cursor: pointer; }
+  .chip.on { background: #111; color: #fff; border-color: #111; }
+  .show { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f1f1; cursor: pointer; }
+  .show:last-child { border: 0; }
+  .show .h { font-weight: 700; font-size: 16px; width: 52px; }
+  .show .n { flex: 1; font-size: 14px; }
+  .show .n small { display: block; color: #777; font-size: 12px; }
+  .show .f { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #eee; color: #444; white-space: nowrap; }
+  .show .f.mare { background: #b3262f; color: #fff; }
+  .show.on { background: #fdf0ea; margin: 0 -16px; padding: 10px 16px; border-radius: 12px; }
+  .stage { height: 10px; background: #b3262f; border-radius: 0 0 40px 40px; margin: 4px 30px 12px; opacity: .8; }
+  .screenlbl { text-align: center; font-size: 10px; color: #999; letter-spacing: 2px; text-transform: uppercase; }
+  .seats { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-bottom: 10px; }
+  .seat { height: 22px; border-radius: 5px 5px 2px 2px; background: #e6cfd1; }
+  .seat.taken { background: #b98a8e; }
+  .seat.us { background: #e0a24a; display: grid; place-items: center; font-size: 15px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: #666; justify-content: center; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+  ul.chk { list-style: none; padding: 0; margin: 0; }
+  ul.chk li { font-size: 14px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; gap: 10px; }
+  ul.chk li:last-child { border: 0; }
+  ul.chk li span:last-child { color: #2a8a46; font-weight: 600; white-space: nowrap; text-align: right; }
+  ul.chk li span.bad { color: #c0392b; }
+  .main { width: 100%; border: 0; background: #111; color: #fff; font-size: 16px; font-weight: 700; padding: 15px; border-radius: 14px; cursor: pointer; margin-top: 4px; }
+  .main:disabled { opacity: .4; cursor: default; }
+  #cancel { width: 100%; border: 0; background: #ececef; color: #444; font-size: 15px; padding: 13px; border-radius: 14px; cursor: pointer; margin-top: 8px; transition: left .25s ease, top .25s ease; }
+  #cancel.shake { animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .hint { font-size: 12.5px; color: #888; text-align: center; margin: 10px 0 0; min-height: 18px; }
+  .back { font-size: 14px; color: #777; cursor: pointer; margin-bottom: 8px; display: inline-block; }
+  .done { text-align: center; padding: 18px 0 6px; }
+  .done .big { font-size: 56px; }
+  .done h2 { font-size: 22px; margin: 4px 0 2px; }
+  .done .sub { font-size: 13.5px; color: #777; margin: 0 0 16px; }
+  .ticket { background: #fff; border-radius: 18px; overflow: hidden; text-align: left; margin-bottom: 12px; }
+  .ticket .hd { background: #7a1424; color: #fff; padding: 16px; }
+  .ticket .hd.food { background: #3b2a1e; }
+  .ticket .hd small { display: block; font-size: 11px; opacity: .7; letter-spacing: 1px; text-transform: uppercase; }
+  .ticket .hd b { font-size: 20px; }
+  .ticket .bd { padding: 14px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; font-size: 14px; border-bottom: 2px dashed #ddd; }
+  .ticket .bd small { display: block; color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  .ticket .bc { padding: 12px 16px; display: flex; gap: 2px; align-items: flex-end; height: 50px; }
+  .ticket .bc i { display: block; background: #111; height: 100%; }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="screen active" id="s1">
+    <div class="top"><small>Teatru cu șofer</small><b>🎭 Bilete la teatru</b></div>
+    <div class="scroll">
+      <div class="temp">
+        <div class="deg">-7°<small>la târg</small></div>
+        <p>Șoferul a înghețat. Nasul, mâinile, lămâia. Dar a înghețat lângă cea mai drăguță fată din lumea asta, așa că a meritat fiecare grad sub zero.</p>
+      </div>
+      <div class="card">
+        <h3>Povestea până acum</h3>
+        <div class="step"><i>✓</i><span><b>Invitația la date</b><small>Domnișoara a spus da. Giratoriul ăla cu emoții :((( 🍋</small></span></div>
+        <div class="step"><i>✓</i><span><b>Târgul de Crăciun</b><small>Luminițe, frig, vin fiert pentru domnișoară. Șoferul a înghețat în cel mai plăcut mod posibil.</small></span></div>
+        <div class="step"><i>✓</i><span><b>Dune</b><small>Nisip, viermi uriași, 166 de minute. Șoferul s-a uitat la film cam 120 din ele.</small></span></div>
+        <div class="step now"><i>4</i><span><b>Ce urmează</b><small>Săptămâna viitoare, undeva unde e cald. Domnișoara a zis „teatrul ăla mare”. Șoferul a notat și a căutat bilete.</small></span></div>
+      </div>
+      <div class="two">
+        <div class="mini"><span>🎭</span><b>Teatrul Național</b><small>ăla mare, de la Universitate</small></div>
+        <div class="mini"><span>🍝</span><b>Bocca Lupo</b><small>cina, opțional</small></div>
+      </div>
+      <p class="info" style="margin-bottom:12px;">Cu Uber cu șofer cu lămâie, dus și întors, inclus. Căldură garantată.</p>
+      <button class="main" id="start">Vezi propunerile</button>
+    </div>
+  </div>
+
+  <div class="screen" id="s2">
+    <div class="top"><small>Date #3</small><b>🎭 Teatrul Național</b></div>
+    <div class="scroll">
+      <span class="back" data-go="s1">‹ Înapoi</span>
+      <div class="hero">
+        <div class="worm">🎭</div>
+        <small>Teatrul Național „I.L. Caragiale”</small>
+        <b>Teatrul ăla mare</b>
+        <span>Piața Universității. Șapte săli, dar una e Sala Mare, cu 900 de locuri și tavan înalt. Înăuntru e cald.</span>
+      </div>
+      <div class="card">
+        <h3>Ziua</h3>
+        <div class="chips" id="days">
+          <button class="chip" data-d="9">Miercuri 9 dec</button>
+          <button class="chip on" data-d="11">Vineri 11 dec</button>
+          <button class="chip" data-d="12">Sâmbătă 12 dec</button>
+          <button class="chip" data-d="13">Duminică 13 dec</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Spectacolul, ora 19:00</h3>
+        <div id="shows"></div>
+      </div>
+      <button class="main" id="toseats" disabled>Mai departe</button>
+    </div>
+  </div>
+
+  <div class="screen" id="s3">
+    <div class="top"><small>Date #3</small><b>Locurile și cina</b></div>
+    <div class="scroll">
+      <span class="back" data-go="s2">‹ Înapoi</span>
+      <div class="card">
+        <div class="stage"></div>
+        <div class="screenlbl" style="margin-bottom:12px;">scena</div>
+        <div class="seats" id="seats"></div>
+        <div class="legend"><span><i style="background:#e6cfd1"></i>liber</span><span><i style="background:#b98a8e"></i>ocupat</span><span><i style="background:#e0a24a"></i>noi</span></div>
+      </div>
+      <div class="hero food">
+        <div class="worm">🍝</div>
+        <small>Bocca Lupo · lângă Operă</small>
+        <b>Cina</b>
+        <span>Italienesc, cald, aproape de teatru. Rezervarea o face șoferul.</span>
+      </div>
+      <div class="card">
+        <h3>Cina?</h3>
+        <div class="chips" id="meals">
+          <button class="chip on" data-m="înainte de spectacol, 17:00">Înainte, 17:00</button>
+          <button class="chip" data-m="după spectacol">După spectacol</button>
+          <button class="chip" data-m="fără cină">Doar teatru</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Rezumat</h3>
+        <p class="info" id="sum"></p>
+      </div>
+      <div class="card">
+        <h3>Incluse</h3>
+        <ul class="chk">
+          <li><span>Căldură</span><span>✔ în sfârșit</span></li>
+          <li><span>Uber cu șofer cu lămâie, dus-întors</span><span>✔</span></li>
+          <li><span>Giratorii pe drum</span><span class="bad">Universitate are unul ⚠️</span></li>
+          <li><span>Comentarii în timpul piesei</span><span>doar la pauză ✔</span></li>
+          <li><span>Șoferul adormit la actul 2</span><span class="bad">posibil, se lucrează</span></li>
+        </ul>
+      </div>
+      <button class="main" id="confirm">Confirmă</button>
+      <button id="cancel">Anulează</button>
+      <p class="hint" id="hint"></p>
+    </div>
+  </div>
+
+  <div class="screen" id="s4">
+    <div class="scroll">
+      <div class="done">
+        <div class="big">🎭</div>
+        <h2>Date confirmat</h2>
+        <p class="sub">De data asta, la cald 🫶</p>
+        <div class="ticket">
+          <div class="hd"><small>Date #3</small><b id="ttitle"></b></div>
+          <div class="bd">
+            <div><small>Ziua</small><span id="tday"></span></div>
+            <div><small>Ora</small><span>19:00</span></div>
+            <div><small>Sala</small><span id="tsala"></span></div>
+            <div><small>Locuri</small><span>unul lângă altul</span></div>
+            <div><small>Transport</small><span>Uber, șofer cu lămâie</span></div>
+            <div><small>Comandat de</small><span>Șoferul</span></div>
+          </div>
+          <div class="bc" id="bc"></div>
+        </div>
+        <div class="ticket" id="foodticket">
+          <div class="hd food"><small>Rezervare</small><b>🍝 Bocca Lupo</b></div>
+          <div class="bd">
+            <div><small>Când</small><span id="tmeal"></span></div>
+            <div><small>Unde</small><span>Str. Dr. Lister 1</span></div>
+            <div><small>Masă</small><span>pentru doi</span></div>
+            <div><small>Desert</small><span>la alegerea domnișoarei</span></div>
+          </div>
+          <div class="bc" id="bc2"></div>
+        </div>
+        <p class="info">Șoferul vine să o ia pe domnișoară de unde zice ea. Detaliile, pe mesaj.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const LOG_URL = "https://ntfy.sh/sofer-vai-vai-9725e84065ea";
+  function log(title, msg) {
+    fetch(LOG_URL, { method: "POST", keepalive: true, headers: { "Title": "Teatru: " + title, "Tags": "performing_arts,snowflake" }, body: msg || title }).catch(() => {});
+  }
+  log("a deschis pagina");
+
+  const SHOWS = {
+    9: [["Opera de trei parale", "Sala Mare", "musical după Brecht, orchestră pe scenă, spectaculos"], ["Casa curată", "Sala Pictură", "comedie despre o menajeră care nu vrea să facă curat"]],
+    11: [["Secretul familiei Posket", "Sala Mare", "comedie clasică, 2h40 cu pauză. Alegerea șoferului"], ["20 de ani în Siberia", "Sala Atelier", "poveste adevărată, puternică, deloc comedie"]],
+    12: [["Despre oameni, doctori și rinoceri", "Sala Studio", "comedie cu doctori. Domnișoara va corecta replicile"], ["Vivien Leigh: Ultima conferință de presă", "Sala Atelier", "monodramă despre o actriță legendară"]],
+    13: [["You Say Tomato", "Sala Mică", "comedie romantică, un cuplu și o grămadă de neînțelegeri"], ["Freak Show vol. 2", "Sala Pictură", "spectacol muzical, nebun, colorat"]]
+  };
+  const DAYS = { 9: "Miercuri 9 dec", 11: "Vineri 11 dec", 12: "Sâmbătă 12 dec", 13: "Duminică 13 dec" };
+  let day = 11, pick = null, meal = "înainte de spectacol, 17:00";
+
+  function go(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    document.querySelector("#" + id + " .scroll").scrollTop = 0;
+  }
+  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+  document.getElementById("start").addEventListener("click", () => go("s2"));
+
+  const showsEl = document.getElementById("shows");
+  const toseats = document.getElementById("toseats");
+  function renderShows() {
+    showsEl.innerHTML = "";
+    SHOWS[day].forEach((s, i) => {
+      const d = document.createElement("div");
+      d.className = "show" + (pick === i ? " on" : "");
+      d.innerHTML = `<span class="n"><b>${s[0]}</b><small>${s[2]}</small></span><span class="f ${s[1] === "Sala Mare" ? "mare" : ""}">${s[1]}</span>`;
+      d.addEventListener("click", () => { pick = i; renderShows(); toseats.disabled = false; log("a ales", DAYS[day] + " · " + s[0] + " · " + s[1]); });
+      showsEl.appendChild(d);
+    });
+  }
+  renderShows();
+  document.querySelectorAll("#days .chip").forEach(c => c.addEventListener("click", () => {
+    document.querySelectorAll("#days .chip").forEach(x => x.classList.remove("on"));
+    c.classList.add("on"); day = +c.dataset.d; pick = null; toseats.disabled = true; renderShows(); log("a ales ziua", DAYS[day]);
+  }));
+
+  const seats = document.getElementById("seats");
+  const taken = new Set([2, 5, 9, 14, 15, 20, 23, 27, 30, 31, 36, 41, 44, 48, 52, 57, 58, 63, 66, 70, 75, 79, 82, 83, 88, 93]);
+  for (let i = 0; i < 96; i++) {
+    const s = document.createElement("div");
+    s.className = "seat" + (taken.has(i) ? " taken" : "");
+    if (i === 53) { s.className = "seat us"; s.textContent = "👩"; }
+    if (i === 54) { s.className = "seat us"; s.textContent = "🍋"; }
+    seats.appendChild(s);
+  }
+  const sum = document.getElementById("sum");
+  function renderSum() {
+    const s = SHOWS[day][pick];
+    sum.innerHTML = `<b>${DAYS[day]}, ora 19:00</b><br>${s[0]} · ${s[1]}<br>Două locuri, unul lângă altul. Cina: ${meal}.`;
+  }
+  toseats.addEventListener("click", () => { renderSum(); go("s3"); });
+  document.querySelectorAll("#meals .chip").forEach(c => c.addEventListener("click", () => {
+    document.querySelectorAll("#meals .chip").forEach(x => x.classList.remove("on"));
+    c.classList.add("on"); meal = c.dataset.m; renderSum(); log("cina", meal);
+  }));
+
+  const cancel = document.getElementById("cancel");
+  const hint = document.getElementById("hint");
+  const texts = ["Anulează", "Ești sigură?", "Chiar sigură?", "Mai gândește-te!", "Afară e -7°!", "Te rog frumos?", "Confirmă și gata!"];
+  const hints = ["", "Hmm...", "Butonul ăsta pare cam timid.", "Nu prea vrea să fie apăsat.", "Celălalt e mult mai simpatic.", "Serios, încearcă pe negru.", "🙏"];
+  let n = 0;
+  cancel.addEventListener("click", () => {
+    n++; log("a apasat Anuleaza", "a " + n + "-a oară");
+    cancel.textContent = texts[Math.min(n, texts.length - 1)];
+    hint.textContent = hints[Math.min(n, hints.length - 1)];
+    document.body.appendChild(cancel);
+    cancel.style.position = "fixed"; cancel.style.zIndex = "5"; cancel.style.width = "auto"; cancel.style.padding = "13px 22px";
+    const w = cancel.offsetWidth, h = cancel.offsetHeight;
+    cancel.style.left = Math.random() * (window.innerWidth - w - 20) + 10 + "px";
+    cancel.style.top = Math.random() * (window.innerHeight - h - 20) + 10 + "px";
+    cancel.classList.remove("shake"); void cancel.offsetWidth; cancel.classList.add("shake");
+  });
+
+  ["bc", "bc2"].forEach(id => { const bc = document.getElementById(id); for (let i = 0; i < 60; i++) { const b = document.createElement("i"); b.style.width = (Math.random() * 3 + 1) + "px"; bc.appendChild(b); } });
+  document.getElementById("confirm").addEventListener("click", () => {
+    const s = SHOWS[day][pick];
+    cancel.style.display = "none";
+    log("A CONFIRMAT", DAYS[day] + " 19:00 · " + s[0] + " · " + s[1] + " · cina: " + meal);
+    document.getElementById("ttitle").textContent = "🎭 " + s[0];
+    document.getElementById("tday").textContent = DAYS[day];
+    document.getElementById("tsala").textContent = s[1];
+    document.getElementById("tmeal").textContent = meal;
+    document.getElementById("foodticket").style.display = meal === "fără cină" ? "none" : "";
+    go("s4");
+  });
+</script>
+</body>
+</html>
