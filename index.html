@@ -153,20 +153,82 @@
   .ticket .bc i { display: block; background: #1a1205; height: 100%; }
   .final { text-align: center; font-size: 15px; line-height: 1.6; color: #efe7da; margin-top: 18px; }
   .final b { color: #e8c874; }
+
+  /* extra animații */
+  .btn { position: relative; overflow: hidden; }
+  .btn::after { content: ""; position: absolute; top: 0; left: -80%; width: 50%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: sheen 3s ease-in-out infinite; }
+  @keyframes sheen { 0%, 60% { left: -80%; } 100% { left: 130%; } }
+  .program h1 span { display: inline-block; opacity: 0; transform: translateY(18px) rotate(4deg); animation: letter .6s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes letter { to { opacity: 1; transform: none; } }
+  .program .masks { filter: drop-shadow(0 0 18px rgba(232,200,116,.7)); }
+  .blackout { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 15; transition: opacity .25s ease; }
+  .blackout.on { opacity: 1; }
+  .float { position: absolute; z-index: 12; pointer-events: none; font-size: 26px; animation: floatup 1.6s ease-out forwards; }
+  @keyframes floatup { 0% { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-140px) scale(1.3) rotate(var(--r, 10deg)); } }
+  .app.shake { animation: rumble .7s ease; }
+  @keyframes rumble { 0%,100% { transform: none; } 20% { transform: translate(-4px, 3px); } 40% { transform: translate(4px, -3px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); } }
+  .frost { position: absolute; inset: 0; pointer-events: none; z-index: 4; box-shadow: inset 0 0 0 0 rgba(200,230,255,0); transition: box-shadow 6s ease; }
+  .frost.on { box-shadow: inset 0 0 90px 30px rgba(200,230,255,.28); }
+  .lights-str { position: absolute; left: 0; right: 0; top: 0; height: 14px; z-index: 4; pointer-events: none; background: radial-gradient(circle, #ffd369 2.5px, transparent 3.5px) 0 4px/22px 14px repeat-x, radial-gradient(circle, #ff6b6b 2.5px, transparent 3.5px) 11px 8px/22px 14px repeat-x; animation: twinkle 1.2s steps(2) infinite; }
+  @keyframes twinkle { 50% { opacity: .35; } }
+  .wheel { position: absolute; right: 18px; top: 58px; font-size: 64px; animation: spin 14s linear infinite; opacity: .9; filter: drop-shadow(0 0 14px rgba(255,210,120,.5)); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .face1 { display: inline-block; font-size: 34px; margin-left: 12px; animation: shiver .25s linear infinite; vertical-align: middle; transition: transform .4s; }
+  .face1.warm { animation: none; transform: scale(1.25); }
+  @keyframes shiver { 0%,100% { transform: translateX(-2px) rotate(-3deg); } 50% { transform: translateX(2px) rotate(3deg); } }
+  .pile { position: absolute; left: -10%; right: -10%; bottom: -30px; height: 0; border-radius: 50% 50% 0 0; background: rgba(255,255,255,.85); filter: blur(10px); transition: height 25s linear; pointer-events: none; }
+  .act.on .pile { height: 70px; }
+  .dunes { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; pointer-events: none; overflow: hidden; }
+  .dunes svg { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; }
+  .dunes .d1 { animation: drift 18s linear infinite; opacity: .55; }
+  .dunes .d2 { animation: drift 11s linear infinite reverse; opacity: .85; }
+  @keyframes drift { to { transform: translateX(-50%); } }
+  .heat { display: inline-block; animation: heat 2.2s ease-in-out infinite; }
+  @keyframes heat { 0%,100% { filter: blur(0); transform: skewX(0); } 50% { filter: blur(.5px); transform: skewX(-2deg); } }
+  .eyes { font-size: 40px; display: inline-block; animation: glance 3.4s ease-in-out infinite; }
+  @keyframes glance { 0%,25% { transform: translateX(0); } 45%,85% { transform: translateX(-30px); } 100% { transform: translateX(0); } }
+  .flip { opacity: 0; animation: cardin .6s cubic-bezier(.2,.8,.2,1) forwards; }
+  .flip:nth-child(1) { animation-delay: .1s } .flip:nth-child(2) { animation-delay: .2s } .flip:nth-child(3) { animation-delay: .3s } .flip:nth-child(4) { animation-delay: .4s } .flip:nth-child(5) { animation-delay: .5s } .flip:nth-child(6) { animation-delay: .6s }
+  @keyframes cardin { from { opacity: 0; transform: translateY(30px) scale(.9); } to { opacity: 1; transform: none; } }
+  .motto.show::after { content: ""; display: block; width: 0; height: 2px; margin: 8px auto 0; background: linear-gradient(90deg, transparent, #e8c874, transparent); animation: line 1.2s ease .3s forwards; }
+  @keyframes line { to { width: 70%; } }
+  .motto.done { animation: glow 1.6s ease-in-out infinite; }
+  @keyframes glow { 50% { text-shadow: 0 0 24px rgba(232,200,116,.95); } }
+  .stage .spot2 { position: absolute; inset: 0; background: radial-gradient(circle 70px at 30% 30%, rgba(255,120,150,.35), transparent 70%); animation: sweep 5s ease-in-out infinite; }
+  @keyframes sweep { 0%,100% { transform: translateX(-40px); } 50% { transform: translateX(120px); } }
+  .stage .side { position: absolute; top: 0; bottom: 0; width: 26px; z-index: 2; background: repeating-linear-gradient(90deg, #7a0f1f 0 5px, #a3172b 5px 10px); animation: swaycur 3s ease-in-out infinite; transform-origin: top; }
+  .stage .side.l { left: 0; } .stage .side.r { right: 0; animation-delay: -1.5s; }
+  @keyframes swaycur { 50% { transform: skewX(2deg); } }
+  .actor.jump { animation: jump .5s ease; }
+  @keyframes jump { 30% { transform: translateY(-34px) rotate(-15deg); } 60% { transform: translateY(0) rotate(10deg); } }
+  .seat { opacity: 0; animation: seatin .4s ease forwards; }
+  @keyframes seatin { from { opacity: 0; transform: translateY(14px) scale(.6); } to { opacity: 1; transform: none; } }
+  .seat.him { animation: hop .6s cubic-bezier(.3,1.5,.5,1) .15s both; }
+  @keyframes hop { 0% { opacity: 1; transform: translate(-60px, -60px) scale(.3) rotate(-90deg); } 100% { opacity: 1; transform: none; } }
+  .tilt { transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)); transition: transform .12s ease-out; transform-style: preserve-3d; }
+  .ticket .bc { position: relative; overflow: hidden; }
+  .ticket .bc::after { content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; animation: scan 1.8s ease-in-out infinite; }
+  @keyframes scan { 50% { top: 36px; } }
+  .clap { position: absolute; bottom: -40px; font-size: 30px; z-index: 12; pointer-events: none; animation: rise 3.2s ease-out forwards; }
+  @keyframes rise { 0% { transform: translateY(0) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(-110vh) rotate(var(--r, 20deg)); opacity: 0; } }
 </style>
 </head>
 <body>
 <canvas id="fx"></canvas>
 <div class="app" id="app">
   <div class="lights" id="lights"><div class="beam a"></div><div class="beam b"></div></div>
+  <div class="blackout" id="blackout"></div>
+  <div class="frost" id="frost"></div>
 
   <!-- Actul I -->
   <section class="act" id="a1">
+    <div class="lights-str"></div><div class="wheel">🎡</div><div class="pile"></div>
     <div class="lbl">Actul I · Târgul de Crăciun</div>
     <h2>Gerul</h2>
     <div class="thermo">
       <div><div class="tube" id="tube"><i></i></div><div class="bulb" id="bulb"></div></div>
       <div class="deg"><span id="degnum">+4°</span><small>la târg</small></div>
+      <span class="face1" id="face1">🥶</span>
     </div>
     <p class="type" id="type1"></p>
     <button class="btn" id="to2" style="opacity:0;transition:opacity .6s">Actul II</button>
@@ -175,13 +237,18 @@
   <!-- Actul II -->
   <section class="act" id="a2">
     <div class="lbl">Actul II · Dune</div>
-    <h2>Nisipul</h2>
+    <h2 class="heat">Nisipul</h2>
     <div class="worm">🪱</div>
     <p class="lead">166 de minute de nisip, viermi uriași și Timothée.</p>
     <div class="bar" id="bar"><i></i></div>
     <div class="barlbl"><span>Șoferul s-a uitat la ecran</span><span>~120 min</span></div>
+    <div style="text-align:center;margin-top:10px"><span class="eyes">👀</span></div>
     <p class="lead">Restul minutelor, <i>puțin spre stânga</i>. Acolo era mai interesant decât pe Arrakis.</p>
     <button class="btn" id="to3">Interludiu</button>
+    <div class="dunes">
+      <svg class="d1" viewBox="0 0 800 170" preserveAspectRatio="none"><path d="M0 120 C100 60 200 60 300 110 S500 160 600 100 S750 60 800 120 L800 170 L0 170 Z" fill="#d49a4a"/></svg>
+      <svg class="d2" viewBox="0 0 800 170" preserveAspectRatio="none"><path d="M0 150 C120 100 220 110 320 140 S520 170 620 130 S740 110 800 150 L800 170 L0 170 Z" fill="#8a4a1c"/></svg>
+    </div>
   </section>
 
   <!-- Interludiu -->
@@ -202,7 +269,9 @@
     <div class="stage" id="stage">
       <div class="bulbs"></div>
       <div class="floor"></div>
+      <div class="spot2"></div>
       <div class="spot"></div>
+      <div class="side l"></div><div class="side r"></div>
       <div class="marq">TEATRUL NAȚIONAL „I.L. CARAGIALE”</div>
       <div class="actor" id="actor" style="left:44%">🍋</div>
       <div class="hint">plimbă degetul, reflectorul te urmează</div>
@@ -254,7 +323,7 @@
   <section class="act" id="a6">
     <div class="bis">Bis! Bis!</div>
     <p class="lead" style="text-align:center">Domnișoara a spus da. Sala aplaudă în picioare.</p>
-    <div class="ticket">
+    <div class="tilt"><div class="ticket">
       <div class="hd"><small>Date #3 · Teatrul Național</small><b id="ttitle"></b></div>
       <div class="bd">
         <div><small>Ziua</small><span id="tday"></span></div>
@@ -265,8 +334,8 @@
         <div><small>Comandat de</small><span>Șoferul</span></div>
       </div>
       <div class="bc" id="bc"></div>
-    </div>
-    <div class="ticket" id="foodticket">
+    </div></div>
+    <div class="tilt"><div class="ticket" id="foodticket">
       <div class="hd food"><small>Rezervare</small><b>🍝 Bocca Lupo</b></div>
       <div class="bd">
         <div><small>Când</small><span id="tmeal"></span></div>
@@ -275,7 +344,7 @@
         <div><small>Desert</small><span>alege domnișoara</span></div>
       </div>
       <div class="bc" id="bc2"></div>
-    </div>
+    </div></div>
     <p class="final">De data asta, la cald.<br>Șoferul vine să o ia de unde zice ea. <b>Mereu.</b> 🫶</p>
   </section>
 
@@ -340,13 +409,44 @@
   }
   frame();
 
-  /* ---------- navigație ---------- */
+  /* ---------- extra ---------- */
   const app = document.getElementById("app");
+  const h1 = document.querySelector(".program h1");
+  h1.innerHTML = [...h1.textContent].map((c, i) => c === " " ? " " : `<span style="animation-delay:${(.3 + i * .05).toFixed(2)}s">${c}</span>`).join("");
+  function floatAt(emoji, x, y, cls) {
+    const e = document.createElement("span"); e.className = cls || "float"; e.textContent = emoji;
+    e.style.left = x + "px"; e.style.top = y + "px"; e.style.setProperty("--r", rnd(-30, 30) + "deg");
+    app.appendChild(e); setTimeout(() => e.remove(), 3500);
+  }
+  function burst(emoji, el, n) {
+    const r = el.getBoundingClientRect(), a = app.getBoundingClientRect();
+    for (let i = 0; i < (n || 6); i++) setTimeout(() => floatAt(emoji, r.left - a.left + rnd(0, r.width), r.top - a.top + rnd(0, r.height)), i * 70);
+  }
+  function firework(x, y) {
+    const cols = ["#f3d98a", "#ffd369", "#ff8fa3", "#7cc6ff", "#fff"]; const col = cols[Math.floor(rnd(0, cols.length))];
+    for (let i = 0; i < 46; i++) { const a = rnd(0, 6.3), sp = rnd(2, 7); parts.push({ c: 1, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: .08, w: 3, h: 3, a: 0, va: 0, col, life: rnd(50, 90) }); }
+  }
+  function tilt(tx, ty) { app.style.setProperty("--tx", tx + "deg"); app.style.setProperty("--ty", ty + "deg"); }
+  addEventListener("deviceorientation", e => { if (e.gamma == null) return; tilt(Math.max(-14, Math.min(14, e.gamma / 2)), Math.max(-14, Math.min(14, (e.beta - 40) / -3))); });
+  app.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const r = app.getBoundingClientRect(); tilt(((e.clientX - r.left) / r.width - .5) * 16, ((e.clientY - r.top) / r.height - .5) * -12); });
+
+  /* ---------- navigație ---------- */
   const BG = { a1: "cold", a2: "sand", a3: "plum", a4: "theatre", a5: "theatre", a6: "gold" };
+  const blackout = document.getElementById("blackout");
   function go(id) {
+    blackout.classList.add("on");
+    setTimeout(() => { show(id); blackout.classList.remove("on"); }, 260);
+  }
+  function show(id) {
     document.querySelectorAll(".act").forEach(a => a.classList.remove("on"));
     const el = document.getElementById(id); el.classList.add("on"); el.scrollTop = 0;
     app.className = "app " + BG[id];
+    if (id === "a2") { app.classList.add("shake"); setTimeout(() => app.classList.remove("shake"), 800); }
+    if (id === "a5") seatEls.forEach((s, i) => { s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; s.style.animationDelay = (i * 12) + "ms"; });
+    if (id === "a6") {
+      for (let i = 0; i < 14; i++) setTimeout(() => firework(rnd(40, W - 40), rnd(60, H * .5)), 600 + i * 650);
+      for (let i = 0; i < 40; i++) setTimeout(() => floatAt(i % 3 ? "👏" : "🌹", rnd(10, app.clientWidth - 40), app.clientHeight, "clap"), 400 + i * 180);
+    }
     if (id === "a1") setMode("snow", 160);
     if (id === "a2") { setMode("sand", 140); setTimeout(() => document.getElementById("bar").classList.add("go"), 400); }
     if (id === "a3") setMode("dust", 90);
@@ -360,6 +460,7 @@
     document.getElementById("program").classList.add("hide");
     document.getElementById("curtain").classList.add("open");
     document.getElementById("lights").classList.add("on");
+    try { if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
     go("a1");
     setTimeout(startAct1, 900);
   });
@@ -369,7 +470,7 @@
   function startAct1() {
     if (typed) return; typed = true;
     const tube = document.getElementById("tube"), bulb = document.getElementById("bulb"), num = document.getElementById("degnum");
-    tube.classList.add("cold"); bulb.classList.add("cold");
+    tube.classList.add("cold"); bulb.classList.add("cold"); document.getElementById("frost").classList.add("on");
     let v = 4; const iv = setInterval(() => { v--; num.textContent = (v > 0 ? "+" : "") + v + "°"; if (v <= -7) clearInterval(iv); }, 220);
     const lines = ["Luminițe, vin fiert, roata mare. Și un ger de -7°.", "Șoferului i-au înghețat mâinile, nasul și lămâia.", "Dar a înghețat lângă <b>cea mai drăguță fată din lumea asta</b>.", "Și brusc, frigul n-a mai contat."];
     const el = document.getElementById("type1"); let li = 0, ci = 0, out = "";
@@ -382,7 +483,7 @@
         if (s.includes("<b>") && !s.includes("</b>")) s += "</b>";
         el.innerHTML = out + s + cur; ci++;
         const ch = plain[ci - 1]; setTimeout(tick, ch === "<" ? 0 : ch === "." ? 260 : 26);
-      } else { out += plain + "<br>"; li++; ci = 0; setTimeout(tick, 350); }
+      } else { out += plain + "<br>"; li++; ci = 0; if (li === 3) { const f = document.getElementById("face1"); f.textContent = "😊"; f.classList.add("warm"); } setTimeout(tick, 350); }
     }
     setTimeout(tick, 600);
     el.addEventListener("click", () => { li = lines.length; el.innerHTML = lines.join("<br>"); document.getElementById("to2").style.opacity = 1; }, { once: true });
@@ -408,6 +509,7 @@
       d.classList.toggle("on"); buzz(12);
       document.getElementById("count").textContent = flipped >= 6 ? "Toate șase. Șoferul le-a bifat deja." : flipped + " din 6";
       if (flipped >= 2) document.getElementById("motto").classList.add("show");
+      if (flipped === 6) { document.getElementById("motto").classList.add("done"); const r = app.getBoundingClientRect(); firework(r.left + r.width / 2, r.top + 200); burst("✨", document.getElementById("motto"), 8); }
     });
     cardsEl.appendChild(d);
   });
@@ -421,6 +523,7 @@
     stage.style.setProperty("--x", x + "px"); stage.style.setProperty("--y", y + "px");
     actor.style.left = Math.max(2, Math.min(r.width - 48, x - 22)) + "px";
   }
+  stage.addEventListener("pointerdown", () => { actor.classList.remove("jump"); void actor.offsetWidth; actor.classList.add("jump"); burst("✨", actor, 4); buzz(10); });
   stage.addEventListener("pointermove", spot); stage.addEventListener("touchmove", e => { e.preventDefault(); spot(e); }, { passive: false });
 
   const SHOWS = {
@@ -437,7 +540,7 @@
     SHOWS[day].forEach((s, i) => {
       const d = document.createElement("div"); d.className = "show" + (pick === i ? " on" : "");
       d.innerHTML = `<span class="n"><b>${s[0]}</b><small>${s[2]}</small></span><span class="f ${s[1] === "Sala Mare" ? "mare" : ""}">${s[1]}</span>`;
-      d.addEventListener("click", () => { pick = i; renderShows(); to5.disabled = false; to5.style.opacity = 1; buzz(12); log("a ales", DAYS[day] + " · " + s[0] + " · " + s[1]); });
+      d.addEventListener("click", () => { pick = i; renderShows(); to5.disabled = false; to5.style.opacity = 1; buzz(12); burst("👏", showsEl.children[i] || d, 7); log("a ales", DAYS[day] + " · " + s[0] + " · " + s[1]); });
       showsEl.appendChild(d);
     });
   }
@@ -460,6 +563,7 @@
       herSeat = i; s.classList.add("her"); s.textContent = "👩";
       const row = Math.floor(i / 10), cand = [i + 1, i - 1].filter(j => Math.floor(j / 10) === row && j >= 0 && j < 70 && !taken.has(j));
       himSeat = cand.length ? cand[0] : null;
+      burst("✨", s, 5);
       if (himSeat !== null) { seatEls[himSeat].classList.add("him"); seatEls[himSeat].textContent = "🍋"; seatmsg.textContent = "Șoferul s-a așezat lângă ea. Rândul " + (row + 1) + ". Evident."; }
       else seatmsg.textContent = "Ambii vecini sunt ocupați. Șoferul stă în picioare lângă ea. Tot lângă ea.";
       yes.disabled = false; yes.style.opacity = 1; buzz(15); renderSum();
@@ -482,7 +586,9 @@
   const texts = ["Nu", "Ești sigură?", "Chiar sigură?", "Mai gândește-te!", "Afară e -7°!", "Te rog frumos?", "Apasă pe auriu și gata!"];
   const hints = ["", "Hmm...", "Butonul ăsta pare cam timid.", "Nu prea vrea să fie apăsat.", "Celălalt e mult mai simpatic.", "Serios, încearcă pe auriu.", "🙏"];
   let n = 0;
-  no.addEventListener("click", () => {
+  no.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") dodge(); });
+  no.addEventListener("click", dodge);
+  function dodge() {
     n++; buzz([30, 40, 30]); log("a apăsat Nu", "a " + n + "-a oară");
     no.textContent = texts[Math.min(n, texts.length - 1)]; nohint.textContent = hints[Math.min(n, hints.length - 1)];
     document.body.appendChild(no);
@@ -490,7 +596,7 @@
     const w = no.offsetWidth, h = no.offsetHeight;
     no.style.left = Math.random() * (innerWidth - w - 20) + 10 + "px"; no.style.top = Math.random() * (innerHeight - h - 20) + 10 + "px";
     no.classList.remove("shake"); void no.offsetWidth; no.classList.add("shake");
-  });
+  }
 
   /* Da */
   ["bc", "bc2"].forEach(id => { const bc = document.getElementById(id); for (let i = 0; i < 60; i++) { const b = document.createElement("i"); b.style.width = (Math.random() * 3 + 1) + "px"; bc.appendChild(b); } });
