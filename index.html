@@ -120,16 +120,7 @@
   .show .f.mare { background: linear-gradient(135deg, #f3d98a, #e0b24c); color: #1a1205; }
 
   /* Locuri */
-  .scenebar { height: 10px; margin: 6px 40px 4px; border-radius: 0 0 40px 40px; background: linear-gradient(90deg, #f3d98a, #e0b24c, #f3d98a); box-shadow: 0 10px 30px rgba(232,200,116,.4); }
-  .scenelbl { text-align: center; font-size: 10px; letter-spacing: 3px; color: #c9a86a; margin-bottom: 12px; }
-  .seats { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
-  .seat { height: 26px; border-radius: 6px 6px 3px 3px; background: rgba(255,255,255,.16); cursor: pointer; display: grid; place-items: center; font-size: 16px; transition: transform .2s ease, background .2s ease; }
-  .seat:active { transform: scale(.9); }
-  .seat.taken { background: rgba(255,255,255,.05); cursor: default; }
-  .seat.her { background: #e8c874; animation: pop .4s ease; }
-  .seat.him { background: #f3d98a; animation: pop .4s ease .15s both; }
   @keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
-  .seatmsg { min-height: 40px; text-align: center; font-size: 13.5px; color: #f1e6cf; margin: 12px 0 4px; line-height: 1.45; }
   .panel { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px 16px; margin-top: 14px; }
   .panel h3 { margin: 0 0 8px; font: 600 11px Inter, sans-serif; letter-spacing: 2px; text-transform: uppercase; color: #c9a86a; }
   .panel p { margin: 0; font-size: 14px; line-height: 1.5; }
@@ -201,9 +192,6 @@
   @keyframes swaycur { 50% { transform: skewX(2deg); } }
   .actor.jump { animation: jump .5s ease; }
   @keyframes jump { 30% { transform: translateY(-34px) rotate(-15deg); } 60% { transform: translateY(0) rotate(10deg); } }
-  .seat { opacity: 0; animation: seatin .4s ease forwards; }
-  @keyframes seatin { from { opacity: 0; transform: translateY(14px) scale(.6); } to { opacity: 1; transform: none; } }
-  .seat.him { animation: hop .6s cubic-bezier(.3,1.5,.5,1) .15s both; }
   @keyframes hop { 0% { opacity: 1; transform: translate(-60px, -60px) scale(.3) rotate(-90deg); } 100% { opacity: 1; transform: none; } }
   .tilt { transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)); transition: transform .12s ease-out; transform-style: preserve-3d; }
   .ticket .bc { position: relative; overflow: hidden; }
@@ -292,12 +280,8 @@
   <!-- Locurile -->
   <section class="act" id="a5">
     <div class="lbl">Actul III · scena 2</div>
-    <h2>Locurile</h2>
-    <p class="lead">Domnișoara alege orice loc. Șoferul se așază lângă ea. Mereu.</p>
-    <div class="scenebar"></div>
-    <div class="scenelbl">SCENA</div>
-    <div class="seats" id="seats"></div>
-    <p class="seatmsg" id="seatmsg">Atinge un loc liber.</p>
+    <h2>Detaliile</h2>
+    <p class="lead">Biletele nu sunt luate încă. Șoferul le ia după ce domnișoara spune da. Două locuri, unul lângă altul. Evident.</p>
     <div class="panel">
       <h3>Cina · Bocca Lupo, lângă Operă</h3>
       <div class="chips" id="meals" style="margin:4px 0 2px">
@@ -314,7 +298,7 @@
       <h3>Incluse</h3>
       <p>Uber cu șofer cu lămâie, dus și întors. Căldură. Un giratoriu la Universitate, cu emoții. Comentarii doar la pauză.</p>
     </div>
-    <button class="btn pulse" id="yes" disabled style="opacity:.45">Da, mergem</button>
+    <button class="btn pulse" id="yes">Da, mergem</button>
     <button class="no" id="no">Nu</button>
     <p class="nohint" id="nohint"></p>
   </section>
@@ -442,7 +426,6 @@
     const el = document.getElementById(id); el.classList.add("on"); el.scrollTop = 0;
     app.className = "app " + BG[id];
     if (id === "a2") { app.classList.add("shake"); setTimeout(() => app.classList.remove("shake"), 800); }
-    if (id === "a5") seatEls.forEach((s, i) => { s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; s.style.animationDelay = (i * 12) + "ms"; });
     if (id === "a6") {
       for (let i = 0; i < 14; i++) setTimeout(() => firework(rnd(40, W - 40), rnd(60, H * .5)), 600 + i * 650);
       for (let i = 0; i < 40; i++) setTimeout(() => floatAt(i % 3 ? "👏" : "🌹", rnd(10, app.clientWidth - 40), app.clientHeight, "clap"), 400 + i * 180);
@@ -533,7 +516,7 @@
     13: [["You Say Tomato", "Sala Mică", "comedie romantică, un cuplu și multe neînțelegeri"], ["Freak Show vol. 2", "Sala Pictură", "spectacol muzical, nebun, colorat"]]
   };
   const DAYS = { 9: "Miercuri 9 dec", 11: "Vineri 11 dec", 12: "Sâmbătă 12 dec", 13: "Duminică 13 dec" };
-  let day = 11, pick = null, meal = "înainte, la 17:00", herSeat = null, himSeat = null;
+  let day = 11, pick = null, meal = "înainte, la 17:00";
   const showsEl = document.getElementById("shows"), to5 = document.getElementById("to5");
   function renderShows() {
     showsEl.innerHTML = "";
@@ -551,29 +534,10 @@
   }));
   to5.addEventListener("click", () => { buzz(15); renderSum(); go("a5"); });
 
-  /* Locurile */
-  const seatsEl = document.getElementById("seats"), seatmsg = document.getElementById("seatmsg"), yes = document.getElementById("yes");
-  const taken = new Set([2, 5, 9, 13, 17, 18, 24, 29, 31, 36, 42, 45, 48, 53, 57, 61, 62, 66]);
-  const seatEls = [];
-  for (let i = 0; i < 70; i++) {
-    const s = document.createElement("div"); s.className = "seat" + (taken.has(i) ? " taken" : "");
-    s.addEventListener("click", () => {
-      if (taken.has(i)) { seatmsg.textContent = "Ocupat. Dar domnișoara poate alege oricare altul."; return; }
-      seatEls.forEach(e => { e.classList.remove("her", "him"); e.textContent = ""; });
-      herSeat = i; s.classList.add("her"); s.textContent = "👩";
-      const row = Math.floor(i / 10), cand = [i + 1, i - 1].filter(j => Math.floor(j / 10) === row && j >= 0 && j < 70 && !taken.has(j));
-      himSeat = cand.length ? cand[0] : null;
-      burst("✨", s, 5);
-      if (himSeat !== null) { seatEls[himSeat].classList.add("him"); seatEls[himSeat].textContent = "🍋"; seatmsg.textContent = "Șoferul s-a așezat lângă ea. Rândul " + (row + 1) + ". Evident."; }
-      else seatmsg.textContent = "Ambii vecini sunt ocupați. Șoferul stă în picioare lângă ea. Tot lângă ea.";
-      yes.disabled = false; yes.style.opacity = 1; buzz(15); renderSum();
-      log("a ales locul", "rând " + (row + 1) + ", loc " + (i % 10 + 1));
-    });
-    seatsEl.appendChild(s); seatEls.push(s);
-  }
+  const yes = document.getElementById("yes");
   function renderSum() {
     const s = SHOWS[day][pick]; if (!s) return;
-    const loc = herSeat === null ? "Locurile: le alege domnișoara." : "Rândul " + (Math.floor(herSeat / 10) + 1) + ", unul lângă altul.";
+    const loc = "Locuri: unul lângă altul, le ia șoferul după confirmare.";
     document.getElementById("sum").innerHTML = `<b>${DAYS[day]}, ora 19:00</b><br>${s[0]} · ${s[1]}<br>${loc}<br>Cina: ${meal}.`;
   }
   document.querySelectorAll("#meals .chip").forEach(c => c.addEventListener("click", () => {
@@ -603,7 +567,7 @@
   yes.addEventListener("click", () => {
     const s = SHOWS[day][pick]; buzz([40, 60, 80]);
     no.style.display = "none";
-    const seatTxt = herSeat === null ? "le alege ea" : "rândul " + (Math.floor(herSeat / 10) + 1) + ", unul lângă altul";
+    const seatTxt = "unul lângă altul";
     log("A SPUS DA", DAYS[day] + " 19:00 · " + s[0] + " · " + s[1] + " · locuri: " + seatTxt + " · cina: " + meal);
     document.getElementById("ttitle").textContent = "🎭 " + s[0];
     document.getElementById("tday").textContent = DAYS[day];
